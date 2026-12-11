@@ -1,0 +1,10 @@
+
+{
+  "night_start": 22,
+  "night_end": 5,
+  "loiter_minutes": 5,
+  "max_gap_minutes": 10,
+  "min_battery": 20,
+  "max_altitude": 50,
+  "restricted_zones": ["back_fence"]
+}

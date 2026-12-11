@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone Security Analyst Agent</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --line: #334155;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, Segoe UI, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .tile, .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .tile b { display: block; font-size: 28px; }
+  .tile span { color: var(--muted); font-size: 13px; }
+
+  h2 { font-size: 17px; margin: 0 0 12px; }
+
+  .card { margin-bottom: 22px; }
+
+  .row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  input, button {
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+
+  button {
+    background: #2563eb;
+    border-color: #2563eb;
+    cursor: pointer;
+  }
+
+  button.ghost {
+    background: transparent;
+    border-color: var(--line);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th { color: var(--muted); font-weight: 500; }
+
+  .wrap { overflow-x: auto; }
+
+  .badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .critical { background: #7f1d1d; color: #fecaca; }
+  .warning { background: #78350f; color: #fde68a; }
+  .info { background: #1e3a8a; color: #bfdbfe; }
+
+  .empty { color: var(--muted); padding: 10px 0; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🚁 Drone Security Analyst Agent</h1>
+  <p>Telemetry and video frames to logs, alerts and a searchable index</p>
+</header>
+
+<main>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card">
+    <h2>🚨 Alerts</h2>
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Severity</th>
+            <th>Rule</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody id="alerts"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔎 Search events</h2>
+
+    <div class="row">
+      <input id="obj" placeholder="object, e.g. truck, person">
+      <input id="start" type="datetime-local">
+      <input id="end" type="datetime-local">
+      <button onclick="loadEvents()">Search</button>
+      <button class="ghost" onclick="resetSearch()">Reset</button>
+    </div>
+
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Zone</th>
+            <th>Type</th>
+            <th>Log</th>
+          </tr>
+        </thead>
+        <tbody id="events"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎞️ Indexed frames</h2>
+
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Zone</th>
+            <th>Description</th>
+            <th>Altitude</th>
+            <th>Battery</th>
+          </tr>
+        </thead>
+        <tbody id="frames"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const fmt = ts => ts.replace("T", " ").slice(0, 16);
+
+function fill(id, rows, build, cols) {
+  document.getElementById(id).innerHTML = rows.length
+    ? rows.map(build).join("")
+    : `<tr><td colspan="${cols}" class="empty">No results</td></tr>`;
+}
+
+async function get(url) {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("Could not load dashboard data");
+  }
+
+  return response.json();
+}
+
+async function loadStats() {
+  const s = await get("/api/stats");
+
+  document.getElementById("tiles").innerHTML =
+    `<div class="tile"><b>${s.frames}</b><span>Frames indexed</span></div>
+     <div class="tile"><b>${s.events}</b><span>Events logged</span></div>
+     <div class="tile"><b>${s.alerts}</b><span>Alerts raised</span></div>
+     <div class="tile"><b>${s.objects.length}</b><span>Distinct objects</span></div>`;
+}
+
+async function loadAlerts() {
+  const a = await get("/api/alerts");
+
+  fill("alerts", a,
+    r => `<tr>
+      <td>${fmt(r.ts)}</td>
+      <td><span class="badge ${r.severity}">${r.severity}</span></td>
+      <td>${r.rule}</td>
+      <td>${r.message}</td>
+    </tr>`,
+    4
+  );
+}
+
+async function loadEvents() {
+  const p = new URLSearchParams();
+
+  const o = document.getElementById("obj").value.trim();
+  const s = document.getElementById("start").value;
+  const e = document.getElementById("end").value;
+
+  if (o) p.set("obj", o);
+  if (s) p.set("start", s.replace("T", " "));
+  if (e) p.set("end", e.replace("T", " ") + ":59");
+
+  const rows = await get("/api/events?" + p.toString());
+
+  fill("events", rows,
+    r => `<tr>
+      <td>${fmt(r.ts)}</td>
+      <td>${r.zone}</td>
+      <td>${r.obj_type}</td>
+      <td>${r.message}</td>
+    </tr>`,
+    4
+  );
+}
+
+function resetSearch() {
+  ["obj", "start", "end"].forEach(
+    id => document.getElementById(id).value = ""
+  );
+
+  loadEvents();
+}
+
+async function loadFrames() {
+  const f = await get("/api/frames");
+
+  fill("frames", f,
+    r => `<tr>
+      <td>${fmt(r.ts)}</td>
+      <td>${r.zone}</td>
+      <td>${r.description}</td>
+      <td>${r.altitude} m</td>
+      <td>${r.battery}%</td>
+    </tr>`,
+    5
+  );
+}
+
+async function initializeDashboard() {
+  try {
+    await Promise.all([
+      loadStats(),
+      loadAlerts(),
+      loadEvents(),
+      loadFrames()
+    ]);
+  } catch (error) {
+    document.querySelector("main").insertAdjacentHTML(
+      "afterbegin",
+      `<p style="color:#fca5a5">${error.message}. Please refresh the page.</p>`
+    );
+  }
+}
+
+initializeDashboard();
+</script>
+
+</body>
+</html>

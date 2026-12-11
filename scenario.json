@@ -1,0 +1,45 @@
+
+[
+  {
+    "ts": "2026-12-10T08:00:00",
+    "zone": "main_gate",
+    "objects": [{"type": "car", "label": "white sedan"}],
+    "telemetry": {"alt": 30, "battery": 98}
+  },
+  {
+    "ts": "2026-12-10T12:00:00",
+    "zone": "garage",
+    "objects": [{"type": "truck", "label": "blue Ford F150"}],
+    "telemetry": {"alt": 30, "battery": 80}
+  },
+  {
+    "ts": "2026-12-10T15:30:00",
+    "zone": "main_gate",
+    "objects": [{"type": "truck", "label": "blue Ford F150"}],
+    "telemetry": {"alt": 30, "battery": 62}
+  },
+  {
+    "ts": "2026-12-10T23:50:00",
+    "zone": "main_gate",
+    "objects": [{"type": "person", "label": "person"}],
+    "telemetry": {"alt": 30, "battery": 45}
+  },
+  {
+    "ts": "2026-12-10T23:55:00",
+    "zone": "main_gate",
+    "objects": [{"type": "person", "label": "person"}],
+    "telemetry": {"alt": 30, "battery": 40}
+  },
+  {
+    "ts": "2026-12-11T00:01:00",
+    "zone": "main_gate",
+    "objects": [{"type": "person", "label": "person"}],
+    "telemetry": {"alt": 30, "battery": 36}
+  },
+  {
+    "ts": "2026-12-11T00:20:00",
+    "zone": "back_fence",
+    "objects": [{"type": "person", "label": "person"}],
+    "telemetry": {"alt": 55, "battery": 18}
+  }
+]
