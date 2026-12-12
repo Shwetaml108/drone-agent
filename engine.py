@@ -25,13 +25,25 @@ class Tracker:
         self.alerted = set()
         self.drone_done = set()
         self.last_ts = None
+        self.prev_labels = set()
 
     def update(self, ts, zone, labels, gap_limit):
         # A long silence between frames breaks continuous tracking.
         if self.last_ts and (ts - self.last_ts).total_seconds() / 60 > gap_limit:
             self.active = {}
+            self.prev_labels = set()
 
         self.last_ts = ts
+
+        # Count a new visit only when an object reappears
+        # after being absent from the previous frame.
+        now = set(labels)
+
+        for label in now - self.prev_labels:
+            self.visits[label] = self.visits.get(label, 0) + 1
+
+        self.prev_labels = now
+
         current = {(label, zone) for label in labels}
 
         self.active = {
@@ -47,7 +59,6 @@ class Tracker:
         for key in current:
             if key not in self.active:
                 self.active[key] = ts
-                self.visits[key[0]] = self.visits.get(key[0], 0) + 1
 
     def dwell(self, key, ts):
         return (ts - self.active[key]).total_seconds() / 60
@@ -87,7 +98,6 @@ def process_frame(frame, tracker, cfg):
     logs = []
     alerts = []
 
-    
     for o in objs:
         key = (o["label"], zone)
 
@@ -135,13 +145,12 @@ def process_frame(frame, tracker, cfg):
                     f"{cap(o['label'])} at {zone} at night, {t}."
                 ))
 
-            if tracker.visits[o["label"]] >= 2 and tracker.first_time("repeat", key):
+            if tracker.visits.get(o["label"], 0) >= 2 and tracker.first_time("repeat", key):
                 alerts.append((
                     "info",
                     "repeat_vehicle",
                     f"{cap(o['label'])} entered {tracker.visits[o['label']]} times today, latest at {zone}, {t}."
                 ))
-
 
     if tel["battery"] < cfg["min_battery"] and tracker.drone_once("battery"):
         alerts.append((

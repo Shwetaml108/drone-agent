@@ -82,6 +82,27 @@ def test_repeat_vehicle():
     assert any(alert[1] == "repeat_vehicle" for alert in alerts)
 
 
+def test_continuous_presence_is_not_a_repeat_visit():
+    tracker = Tracker()
+    car = {"type": "car", "label": "vehicle_1"}
+
+    for ts, zone in [
+        ("2026-12-12T10:00:00", "driveway"),
+        ("2026-12-12T10:01:00", "garage"),
+        ("2026-12-12T10:02:00", "garage")
+    ]:
+        _, alerts = process_frame(
+            frame(ts, zone, [car]),
+            tracker,
+            cfg
+        )
+
+        assert not any(
+            alert[1] == "repeat_vehicle"
+            for alert in alerts
+        )
+
+
 def test_low_battery_and_altitude():
     _, alerts = process_frame(
         frame(
@@ -104,6 +125,7 @@ def test_search_by_object():
     con = run(db=":memory:")
 
     assert len(search(con, obj="truck")) == 2
+
 
 def test_summary_mentions_alert_count():
     con = run(db=":memory:")
@@ -180,3 +202,24 @@ def test_every_alert_rule_has_a_recommendation():
 
     for rule in rules:
         assert cfg["recommendations"][rule]
+
+
+def test_real_video_pipeline_runs():
+    con = run(
+        scenario="real_video.json",
+        db=":memory:"
+    )
+
+    try:
+        stats = con.execute("""
+            SELECT
+                (SELECT COUNT(*) FROM frames),
+                (SELECT COUNT(*) FROM events),
+                (SELECT COUNT(*) FROM alerts)
+        """).fetchone()
+
+        assert stats[0] == 5
+        assert stats[1] == 8
+        assert stats[2] == 0
+    finally:
+        con.close()
