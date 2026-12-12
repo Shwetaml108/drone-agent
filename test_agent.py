@@ -103,8 +103,7 @@ def test_low_battery_and_altitude():
 def test_search_by_object():
     con = run(db=":memory:")
 
-    assert len(search(con, obj="truck")) == 3
-
+    assert len(search(con, obj="truck")) == 2
 
 def test_summary_mentions_alert_count():
     con = run(db=":memory:")

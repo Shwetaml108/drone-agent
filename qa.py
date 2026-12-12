@@ -28,7 +28,7 @@ def summary(con):
         return "No drone frames are available."
 
     result = (
-        f"From {first} to {last}, "
+        f"From {first[11:16]} to {last[11:16]}, "
         f"the drone captured {n} frames showing "
         f"{', '.join(labels)}; the agent raised "
         f"{total} alerts ({crit} critical)"

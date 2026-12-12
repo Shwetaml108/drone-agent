@@ -69,7 +69,7 @@
   {
     "ts": "2026-12-11T02:10:00",
     "zone": "garage",
-    "objects": [{"type": "truck", "label": "black van"}],
+    "objects": [{"type":"van","label":"black van"}],
     "telemetry": {"alt": 30, "battery": 15}
   }
 ]
