@@ -1,5 +1,6 @@
 
 import json
+import os
 import sqlite3
 from contextlib import asynccontextmanager
 
@@ -10,15 +11,22 @@ from main import run
 from qa import summary, answer
 
 
-DB = "agent.db"
+CFG = json.load(open("config.json", encoding="utf-8"))
 
-with open("config.json") as f:
-    CFG = json.load(f)
+SOURCES = {
+    "sim": ("scenario.json", "agent.db"),
+    "real": ("real_video.json", "real_video.db")
+}
 
 
 @asynccontextmanager
-async def lifespan(app):
-    run(db=DB).close()
+async def lifespan(app: FastAPI):
+    # Build both databases when the application starts.
+    for scenario, db in SOURCES.values():
+        if os.path.exists(scenario):
+            con = run(scenario=scenario, db=db)
+            con.close()
+
     yield
 
 
@@ -28,10 +36,19 @@ app = FastAPI(
 )
 
 
-def q(sql, args=()):
-    con = sqlite3.connect(DB)
+def db_for(source):
+    return SOURCES.get(source, SOURCES["sim"])[1]
+
+
+def q(source, sql, args=()):
+    con = sqlite3.connect(db_for(source))
     con.row_factory = sqlite3.Row
-    rows = [dict(r) for r in con.execute(sql, args)]
+
+    rows = [
+        dict(row)
+        for row in con.execute(sql, args)
+    ]
+
     con.close()
     return rows
 
@@ -42,26 +59,44 @@ def home():
 
 
 @app.get("/api/stats")
-def stats():
+def stats(source: str = "sim"):
     return {
-        "frames": q("SELECT COUNT(*) n FROM frames")[0]["n"],
-        "events": q("SELECT COUNT(*) n FROM events")[0]["n"],
-        "alerts": q("SELECT COUNT(*) n FROM alerts")[0]["n"],
+        "frames": q(
+            source,
+            "SELECT COUNT(*) n FROM frames"
+        )[0]["n"],
+
+        "events": q(
+            source,
+            "SELECT COUNT(*) n FROM events"
+        )[0]["n"],
+
+        "alerts": q(
+            source,
+            "SELECT COUNT(*) n FROM alerts"
+        )[0]["n"],
+
         "objects": [
-            r["label"]
-            for r in q("SELECT DISTINCT label FROM events ORDER BY label")
-        ],
+            row["label"]
+            for row in q(
+                source,
+                "SELECT DISTINCT label FROM events ORDER BY label"
+            )
+        ]
     }
 
 
 @app.get("/api/alerts")
-def alerts():
+def alerts(source: str = "sim"):
     rows = q(
+        source,
         "SELECT ts, severity, rule, message FROM alerts ORDER BY ts"
     )
 
-    for r in rows:
-        r["recommendation"] = CFG["recommendations"].get(r["rule"], "")
+    for row in rows:
+        row["recommendation"] = CFG["recommendations"].get(
+            row["rule"], ""
+        )
 
     return rows
 
@@ -70,14 +105,20 @@ def alerts():
 def events(
     obj: str | None = None,
     start: str | None = None,
-    end: str | None = None
+    end: str | None = None,
+    source: str = "sim"
 ):
-    sql = "SELECT ts, zone, obj_type, label, message FROM events WHERE 1=1"
+    sql = """
+        SELECT ts, zone, obj_type, label, message
+        FROM events
+        WHERE 1=1
+    """
+
     args = []
 
     if obj:
         sql += " AND (obj_type LIKE ? OR label LIKE ?)"
-        args += [f"%{obj}%"] * 2
+        args += [f"%{obj}%", f"%{obj}%"]
 
     if start:
         sql += " AND ts >= ?"
@@ -87,15 +128,23 @@ def events(
         sql += " AND ts <= ?"
         args.append(end)
 
-    return q(sql + " ORDER BY ts", args)
+    sql += " ORDER BY ts"
+
+    return q(source, sql, args)
 
 
 @app.get("/api/frames")
-def frames(start: str | None = None, end: str | None = None):
+def frames(
+    start: str | None = None,
+    end: str | None = None,
+    source: str = "sim"
+):
     sql = """
         SELECT ts, zone, description, altitude, battery
-        FROM frames WHERE 1=1
+        FROM frames
+        WHERE 1=1
     """
+
     args = []
 
     if start:
@@ -106,24 +155,28 @@ def frames(start: str | None = None, end: str | None = None):
         sql += " AND ts <= ?"
         args.append(end)
 
-    return q(sql + " ORDER BY ts", args)
+    sql += " ORDER BY ts"
+
+    return q(source, sql, args)
 
 
 @app.get("/api/summary")
-def get_summary():
-    con = sqlite3.connect(DB)
-    try:
-        s = summary(con)
-        return {"summary": s}
-    finally:
-        con.close()
+def get_summary(source: str = "sim"):
+    con = sqlite3.connect(db_for(source))
+
+    result = summary(con)
+
+    con.close()
+
+    return {"summary": result}
 
 
 @app.get("/api/ask")
-def ask(q: str):
-    con = sqlite3.connect(DB)
-    try:
-        a = answer(con, q)
-        return {"answer": a}
-    finally:
-        con.close()
+def ask(q: str, source: str = "sim"):
+    con = sqlite3.connect(db_for(source))
+
+    result = answer(con, q)
+
+    con.close()
+
+    return {"answer": result}

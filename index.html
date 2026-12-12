@@ -3,116 +3,203 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Drone Security Analyst Agent</title>
+
 <style>
-  :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --line: #334155;
-  }
+* {
+  box-sizing: border-box;
+}
 
-  * { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b1120;
+  color: #e2e8f0;
+}
 
-  body {
-    margin: 0;
-    font-family: system-ui, Segoe UI, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
+header {
+  padding: 24px;
+  background: #111827;
+  border-bottom: 1px solid #263244;
+}
+
+header h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+header p {
+  margin: 0;
+  color: #94a3b8;
+}
+
+select, input, button {
+  padding: 10px 12px;
+  border-radius: 7px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 14px;
+}
+
+select {
+  margin-top: 14px;
+}
+
+button {
+  cursor: pointer;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+main {
+  max-width: 1400px;
+  margin: auto;
+  padding: 24px;
+}
+
+.note {
+  background: #172554;
+  border: 1px solid #1e40af;
+  color: #bfdbfe;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.metric, .panel {
+  background: #111827;
+  border: 1px solid #263244;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.metric p {
+  margin: 0 0 10px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.metric h2 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.panel {
+  margin-bottom: 18px;
+  overflow-x: auto;
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 550px;
+}
+
+th, td {
+  padding: 11px 9px;
+  border-bottom: 1px solid #263244;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.severity {
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.critical {
+  color: #f87171;
+}
+
+.warning {
+  color: #fbbf24;
+}
+
+.info {
+  color: #60a5fa;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.controls input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.result {
+  background: #0f172a;
+  border: 1px solid #263244;
+  padding: 13px;
+  border-radius: 7px;
+  margin-top: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 25px;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 14px;
   }
 
   header {
-    padding: 20px 28px;
-    border-bottom: 1px solid var(--line);
+    padding: 18px;
   }
 
-  header h1 { margin: 0; font-size: 22px; }
-  header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-
-  main {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 24px;
+  header h1 {
+    font-size: 21px;
   }
-
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 14px;
-    margin-bottom: 22px;
-  }
-
-  .tile, .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 16px;
-  }
-
-  .tile b { display: block; font-size: 28px; }
-  .tile span { color: var(--muted); font-size: 13px; }
-
-  h2 { font-size: 17px; margin: 0 0 12px; }
-
-  .card { margin-bottom: 22px; }
-
-  .row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-
-  input, button {
-    background: #0f172a;
-    color: var(--text);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 14px;
-  }
-
-  button {
-    background: #2563eb;
-    border-color: #2563eb;
-    cursor: pointer;
-  }
-
-  button.ghost {
-    background: transparent;
-    border-color: var(--line);
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-  }
-
-  th, td {
-    text-align: left;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  th { color: var(--muted); font-weight: 500; }
-
-  .wrap { overflow-x: auto; }
-
-  .badge {
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .critical { background: #7f1d1d; color: #fecaca; }
-  .warning { background: #78350f; color: #fde68a; }
-  .info { background: #1e3a8a; color: #bfdbfe; }
-
-  .empty { color: var(--muted); padding: 10px 0; }
+}
 </style>
 </head>
 
@@ -120,224 +207,362 @@
 
 <header>
   <h1>🚁 Drone Security Analyst Agent</h1>
-  <p>Telemetry and video frames to logs, alerts and a searchable index</p>
+  <p>Telemetry and video-frame records to logs, alerts and a searchable index</p>
+
+  <select id="source" onchange="switchSource(this.value)">
+    <option value="sim">Simulated Day (12 frames)</option>
+    <option value="real">Real Video (sampled frames)</option>
+  </select>
 </header>
 
 <main>
 
-  <div class="tiles" id="tiles"></div>
-
-  <div class="card">
-    <h2>🧠 Video Summary and Q&amp;A</h2>
-
-    <p id="summary" style="color:var(--muted);margin-top:0">
-      Loading video summary...
-    </p>
-
-    <div class="row">
-      <input
-        id="question"
-        style="flex:1;min-width:220px"
-        placeholder="Ask e.g. What objects were in the video?"
-        onkeydown="if(event.key==='Enter') ask()"
-      >
-      <button onclick="ask()">Ask</button>
-    </div>
-
-    <pre id="answer" style="white-space:pre-wrap;margin:0;font-family:inherit"></pre>
+  <div id="sourceNote" class="note">
+    Simulated scenario: predefined object labels and telemetry are processed by the rule-based monitoring engine.
   </div>
 
-  <div class="card">
-    <h2>🚨 Alerts</h2>
-    <div class="wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Severity</th>
-            <th>Rule</th>
-            <th>Message</th>
-            <th>Recommended action</th>
-          </tr>
-        </thead>
-        <tbody id="alerts"></tbody>
-      </table>
+  <section class="metrics">
+    <div class="metric">
+      <p>Frames Indexed</p>
+      <h2 id="frames">—</h2>
     </div>
+
+    <div class="metric">
+      <p>Events Logged</p>
+      <h2 id="events">—</h2>
+    </div>
+
+    <div class="metric">
+      <p>Alerts Raised</p>
+      <h2 id="alertsCount">—</h2>
+    </div>
+
+    <div class="metric">
+      <p>Distinct Objects</p>
+      <h2 id="objectsCount">—</h2>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>📊 Object Categories</h2>
+    <div id="objectsList" class="muted">Loading...</div>
+  </section>
+
+  <section class="panel">
+    <h2>🚨 Security Alerts & Recommended Actions</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Severity</th>
+          <th>Rule</th>
+          <th>Alert</th>
+          <th>Recommended Action</th>
+        </tr>
+      </thead>
+      <tbody id="alertsTable">
+        <tr><td colspan="5">Loading alerts...</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="grid">
+
+    <section class="panel">
+      <h2>🔍 Object Search</h2>
+      <p class="muted">Search indexed events by object type or label.</p>
+
+      <div class="controls">
+        <input id="objectSearch" placeholder="Example: car, person, truck">
+        <button onclick="searchObjects()">Search</button>
+      </div>
+
+      <div id="searchResults" class="result">Search results will appear here.</div>
+    </section>
+
+    <section class="panel">
+      <h2>🤖 Video Summary</h2>
+      <p class="muted">Generate a summary from the selected scenario's stored records.</p>
+
+      <button onclick="loadSummary()">Generate Summary</button>
+
+      <div id="summaryResult" class="result">Click the button to generate a summary.</div>
+    </section>
+
   </div>
 
-  <div class="card">
-    <h2>🔎 Search events</h2>
+  <section class="panel">
+    <h2>💬 Ask the Security Analyst</h2>
+    <p class="muted">Ask questions about alerts, objects, or battery status.</p>
 
-    <div class="row">
-      <input id="obj" placeholder="object, e.g. truck, person">
-      <input id="start" type="datetime-local">
-      <input id="end" type="datetime-local">
-      <button onclick="loadEvents()">Search</button>
-      <button class="ghost" onclick="resetSearch()">Reset</button>
+    <div class="controls">
+      <input id="question" placeholder="Example: What alerts were raised?">
+      <button onclick="askQuestion()">Ask</button>
     </div>
 
-    <div class="wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Zone</th>
-            <th>Type</th>
-            <th>Log</th>
-          </tr>
-        </thead>
-        <tbody id="events"></tbody>
-      </table>
-    </div>
-  </div>
+    <div id="answerResult" class="result">Your answer will appear here.</div>
+  </section>
 
-  <div class="card">
-    <h2>🎞️ Indexed frames</h2>
+  <section class="panel">
+    <h2>📋 Event Log</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Zone</th>
+          <th>Object Type</th>
+          <th>Label</th>
+          <th>Event Description</th>
+        </tr>
+      </thead>
+      <tbody id="eventsTable">
+        <tr><td colspan="5">Loading events...</td></tr>
+      </tbody>
+    </table>
+  </section>
 
-    <div class="wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Zone</th>
-            <th>Description</th>
-            <th>Altitude</th>
-            <th>Battery</th>
-          </tr>
-        </thead>
-        <tbody id="frames"></tbody>
-      </table>
-    </div>
-  </div>
+  <section class="panel">
+    <h2>🎞️ Indexed Frame Records</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Zone</th>
+          <th>Description</th>
+          <th>Altitude</th>
+          <th>Battery</th>
+        </tr>
+      </thead>
+      <tbody id="framesTable">
+        <tr><td colspan="5">Loading frames...</td></tr>
+      </tbody>
+    </table>
+  </section>
 
 </main>
 
-<script>
-const fmt = ts => ts.replace("T", " ").slice(0, 16);
+<footer>
+  Drone Security Analyst Agent | Prototype for the FlytBase Hiring Assignment
+</footer>
 
-function fill(id, rows, build, cols) {
-  document.getElementById(id).innerHTML = rows.length
-    ? rows.map(build).join("")
-    : `<tr><td colspan="${cols}" class="empty">No results</td></tr>`;
+<script>
+let currentSource = "sim";
+
+const realVideoNote =
+  "Real-video experiment: 12 frames were sampled locally from a video. Five representative frames were manually described and entered as structured records. The existing rule-based engine processes those records. Object labels are not generated by an automatic computer-vision model; timestamps and telemetry are illustrative.";
+
+const simulatedNote =
+  "Simulated scenario: predefined object labels and telemetry are processed by the rule-based monitoring engine.";
+
+function fmt(ts) {
+  if (!ts) return "—";
+  return ts.replace("T", " ").slice(0, 16);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
 async function get(url) {
-  const response = await fetch(url);
+  const separator = url.includes("?") ? "&" : "?";
+  const response = await fetch(
+    url + separator + "source=" + encodeURIComponent(currentSource)
+  );
 
   if (!response.ok) {
-    throw new Error("Could not load dashboard data");
+    throw new Error("Request failed: " + response.status);
   }
 
   return response.json();
 }
 
-async function loadSummary() {
-  const data = await get("/api/summary");
-  document.getElementById("summary").textContent = data.summary;
-}
-
-async function ask() {
-  const question = document.getElementById("question").value.trim();
-
-  if (!question) return;
-
-  const result = await get(
-    "/api/ask?q=" + encodeURIComponent(question)
-  );
-
-  document.getElementById("answer").textContent = result.answer;
+function showError(id, message) {
+  document.getElementById(id).textContent = message;
 }
 
 async function loadStats() {
-  const s = await get("/api/stats");
+  const data = await get("/api/stats");
 
-  document.getElementById("tiles").innerHTML =
-    `<div class="tile"><b>${s.frames}</b><span>Frames indexed</span></div>
-     <div class="tile"><b>${s.events}</b><span>Events logged</span></div>
-     <div class="tile"><b>${s.alerts}</b><span>Alerts raised</span></div>
-     <div class="tile"><b>${s.objects.length}</b><span>Distinct objects</span></div>`;
+  document.getElementById("frames").textContent = data.frames;
+  document.getElementById("events").textContent = data.events;
+  document.getElementById("alertsCount").textContent = data.alerts;
+  document.getElementById("objectsCount").textContent = data.objects.length;
+
+  document.getElementById("objectsList").textContent =
+    data.objects.length ? data.objects.join(", ") : "No objects found.";
 }
 
 async function loadAlerts() {
-  const a = await get("/api/alerts");
+  const data = await get("/api/alerts");
+  const table = document.getElementById("alertsTable");
 
-  fill("alerts", a,
-    r => `<tr>
-      <td>${fmt(r.ts)}</td>
-      <td><span class="badge ${r.severity}">${r.severity}</span></td>
-      <td>${r.rule}</td>
-      <td>${r.message}</td>
-      <td>${r.recommendation || "No recommendation available"}</td>
-    </tr>`,
-    5
-  );
+  if (!data.length) {
+    table.innerHTML = '<tr><td colspan="5">No alerts found.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = data.map(item => `
+    <tr>
+      <td>${escapeHTML(fmt(item.ts))}</td>
+      <td class="severity ${escapeHTML(item.severity)}">
+        ${escapeHTML(item.severity)}
+      </td>
+      <td>${escapeHTML(item.rule)}</td>
+      <td>${escapeHTML(item.message)}</td>
+      <td>${escapeHTML(item.recommendation || "Review the event.")}</td>
+    </tr>
+  `).join("");
 }
 
 async function loadEvents() {
-  const p = new URLSearchParams();
+  const data = await get("/api/events");
+  const table = document.getElementById("eventsTable");
 
-  const o = document.getElementById("obj").value.trim();
-  const s = document.getElementById("start").value;
-  const e = document.getElementById("end").value;
+  if (!data.length) {
+    table.innerHTML = '<tr><td colspan="5">No events found.</td></tr>';
+    return;
+  }
 
-  if (o) p.set("obj", o);
-  if (s) p.set("start", s.replace("T", " "));
-  if (e) p.set("end", e.replace("T", " ") + ":59");
-
-  const rows = await get("/api/events?" + p.toString());
-
-  fill("events", rows,
-    r => `<tr>
-      <td>${fmt(r.ts)}</td>
-      <td>${r.zone}</td>
-      <td>${r.obj_type}</td>
-      <td>${r.message}</td>
-    </tr>`,
-    4
-  );
-}
-
-function resetSearch() {
-  ["obj", "start", "end"].forEach(
-    id => document.getElementById(id).value = ""
-  );
-
-  loadEvents();
+  table.innerHTML = data.map(item => `
+    <tr>
+      <td>${escapeHTML(fmt(item.ts))}</td>
+      <td>${escapeHTML(item.zone)}</td>
+      <td>${escapeHTML(item.obj_type)}</td>
+      <td>${escapeHTML(item.label)}</td>
+      <td>${escapeHTML(item.message)}</td>
+    </tr>
+  `).join("");
 }
 
 async function loadFrames() {
-  const f = await get("/api/frames");
+  const data = await get("/api/frames");
+  const table = document.getElementById("framesTable");
 
-  fill("frames", f,
-    r => `<tr>
-      <td>${fmt(r.ts)}</td>
-      <td>${r.zone}</td>
-      <td>${r.description}</td>
-      <td>${r.altitude} m</td>
-      <td>${r.battery}%</td>
-    </tr>`,
-    5
-  );
+  if (!data.length) {
+    table.innerHTML = '<tr><td colspan="5">No frames found.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = data.map(item => `
+    <tr>
+      <td>${escapeHTML(fmt(item.ts))}</td>
+      <td>${escapeHTML(item.zone)}</td>
+      <td>${escapeHTML(item.description)}</td>
+      <td>${escapeHTML(item.altitude)} m</td>
+      <td>${escapeHTML(item.battery)}%</td>
+    </tr>
+  `).join("");
 }
 
-async function initializeDashboard() {
+async function loadSummary() {
+  const result = document.getElementById("summaryResult");
+  result.textContent = "Generating summary...";
+
+  try {
+    const data = await get("/api/summary");
+    result.textContent = data.summary;
+  } catch (error) {
+    result.textContent = "Could not generate summary: " + error.message;
+  }
+}
+
+async function searchObjects() {
+  const value = document.getElementById("objectSearch").value.trim();
+  const result = document.getElementById("searchResults");
+
+  if (!value) {
+    result.textContent = "Please enter an object to search.";
+    return;
+  }
+
+  result.textContent = "Searching...";
+
+  try {
+    const data = await get("/api/events?obj=" + encodeURIComponent(value));
+
+    if (!data.length) {
+      result.textContent = "No matching events found.";
+      return;
+    }
+
+    result.textContent = data.map(item =>
+      `${fmt(item.ts)} | ${item.zone} | ${item.label} | ${item.message}`
+    ).join("\n");
+  } catch (error) {
+    result.textContent = "Search failed: " + error.message;
+  }
+}
+
+async function askQuestion() {
+  const question = document.getElementById("question").value.trim();
+  const result = document.getElementById("answerResult");
+
+  if (!question) {
+    result.textContent = "Please enter a question.";
+    return;
+  }
+
+  result.textContent = "Thinking...";
+
+  try {
+    const data = await get("/api/ask?q=" + encodeURIComponent(question));
+    result.textContent = data.answer;
+  } catch (error) {
+    result.textContent = "Could not get an answer: " + error.message;
+  }
+}
+
+async function loadAll() {
+  const ids = [
+    "objectsList", "alertsTable", "eventsTable", "framesTable"
+  ];
+
+  ids.forEach(id => {
+    document.getElementById(id).textContent = "Loading...";
+  });
+
   try {
     await Promise.all([
       loadStats(),
-      loadSummary(),
       loadAlerts(),
       loadEvents(),
       loadFrames()
     ]);
+
+    document.getElementById("summaryResult").textContent =
+      "Click Generate Summary to view the summary.";
+
+    document.getElementById("searchResults").textContent =
+      "Search results will appear here.";
+
+    document.getElementById("answerResult").textContent =
+      "Your answer will appear here.";
+
   } catch (error) {
-    document.querySelector("main").insertAdjacentHTML(
-      "afterbegin",
-      `<p style="color:#fca5a5">${error.message}. Please refresh the page.</p>`
-    );
+    showError("objectsList", "Could not load dashboard: " + error.message);
+    showError("alertsTable", "Could not load alerts.");
+    showError("eventsTable", "Could not load events.");
+    showError("framesTable", "Could not load frames.");
   }
 }
 
-initializeDashboard();
+function switchSource(source) {
+  currentSource = source;
+
+  document.getElementById("sourceNote").textContent =
+    source === "real" ? realVideoNote : simulatedNote;
+
+  loadAll();
+}
+
+document.getElementById("sourceNote").textContent = simulatedNote;
+loadAll();
 </script>
 
 </body>

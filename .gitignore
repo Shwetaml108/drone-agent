@@ -1,4 +1,10 @@
+
 venv/
 __pycache__/
 agent.db
+real_video.db
 .pytest_cache/
+
+# Local video and extracted images
+clip.mp4
+frames/

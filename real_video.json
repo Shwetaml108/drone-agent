@@ -1,0 +1,46 @@
+
+[
+  {
+    "ts": "2026-12-12T10:00:00",
+    "zone": "driveway",
+    "objects": [
+      {"type": "car", "label": "car"}
+    ],
+    "telemetry": {"alt": 30, "battery": 100}
+  },
+  {
+    "ts": "2026-12-12T10:00:03",
+    "zone": "driveway",
+    "objects": [
+      {"type": "car", "label": "car"},
+      {"type": "person", "label": "person"}
+    ],
+    "telemetry": {"alt": 30, "battery": 99}
+  },
+  {
+    "ts": "2026-12-12T10:00:06",
+    "zone": "garage",
+    "objects": [
+      {"type": "person", "label": "person"},
+      {"type": "car", "label": "car"}
+    ],
+    "telemetry": {"alt": 30, "battery": 98}
+  },
+  {
+    "ts": "2026-12-12T10:00:09",
+    "zone": "garage",
+    "objects": [
+      {"type": "car", "label": "car"},
+      {"type": "person", "label": "person"}
+    ],
+    "telemetry": {"alt": 30, "battery": 97}
+  },
+  {
+    "ts": "2026-12-12T10:00:12",
+    "zone": "garage",
+    "objects": [
+      {"type": "car", "label": "car"}
+    ],
+    "telemetry": {"alt": 30, "battery": 96}
+  }
+]
