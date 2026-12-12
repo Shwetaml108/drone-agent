@@ -2,6 +2,7 @@
 from engine import Tracker, process_frame, load_config
 from main import run
 from db import search
+from qa import answer, summary
 
 cfg = load_config()
 
@@ -102,3 +103,21 @@ def test_search_by_object():
     con = run(db=":memory:")
 
     assert len(search(con, obj="truck")) == 2
+
+
+def test_summary_mentions_alert_count():
+    con = run(db=":memory:")
+    try:
+        result = summary(con)
+        assert "7 alerts" in result
+    finally:
+        con.close()
+
+
+def test_qa_lists_objects():
+    con = run(db=":memory:")
+    try:
+        result = answer(con, "What objects were in the video?")
+        assert "blue ford f150" in result.lower()
+    finally:
+        con.close()

@@ -4,6 +4,7 @@ import sqlite3
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from main import run
+from qa import summary, answer
 
 DB = "agent.db"
 
@@ -94,3 +95,22 @@ def frames(start: str | None = None, end: str | None = None):
         args.append(end)
 
     return q(sql + " ORDER BY ts", args)
+
+@app.get("/api/summary")
+def get_summary():
+    con = sqlite3.connect(DB)
+    try:
+        s = summary(con)
+        return {"summary": s}
+    finally:
+        con.close()
+
+
+@app.get("/api/ask")
+def ask(q: str):
+    con = sqlite3.connect(DB)
+    try:
+        a = answer(con, q)
+        return {"answer": a}
+    finally:
+        con.close()
