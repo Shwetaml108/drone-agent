@@ -127,26 +127,25 @@
 
   <div class="tiles" id="tiles"></div>
 
-<div class="card">
-  <h2>🧠 Video Summary and Q&amp;A</h2>
+  <div class="card">
+    <h2>🧠 Video Summary and Q&amp;A</h2>
 
-  <p id="summary" style="color:var(--muted);margin-top:0">
-    Loading video summary...
-  </p>
+    <p id="summary" style="color:var(--muted);margin-top:0">
+      Loading video summary...
+    </p>
 
-  <div class="row">
-    <input
-      id="question"
-      style="flex:1;min-width:220px"
-      placeholder="Ask e.g. What objects were in the video?"
-      onkeydown="if(event.key==='Enter') ask()"
-    >
-    <button onclick="ask()">Ask</button>
+    <div class="row">
+      <input
+        id="question"
+        style="flex:1;min-width:220px"
+        placeholder="Ask e.g. What objects were in the video?"
+        onkeydown="if(event.key==='Enter') ask()"
+      >
+      <button onclick="ask()">Ask</button>
+    </div>
+
+    <pre id="answer" style="white-space:pre-wrap;margin:0;font-family:inherit"></pre>
   </div>
-
-  <pre id="answer" style="white-space:pre-wrap;margin:0;font-family:inherit"></pre>
-</div>
-
 
   <div class="card">
     <h2>🚨 Alerts</h2>
@@ -158,6 +157,7 @@
             <th>Severity</th>
             <th>Rule</th>
             <th>Message</th>
+            <th>Recommended action</th>
           </tr>
         </thead>
         <tbody id="alerts"></tbody>
@@ -231,7 +231,6 @@ async function get(url) {
   return response.json();
 }
 
-
 async function loadSummary() {
   const data = await get("/api/summary");
   document.getElementById("summary").textContent = data.summary;
@@ -248,7 +247,6 @@ async function ask() {
 
   document.getElementById("answer").textContent = result.answer;
 }
-
 
 async function loadStats() {
   const s = await get("/api/stats");
@@ -269,8 +267,9 @@ async function loadAlerts() {
       <td><span class="badge ${r.severity}">${r.severity}</span></td>
       <td>${r.rule}</td>
       <td>${r.message}</td>
+      <td>${r.recommendation || "No recommendation available"}</td>
     </tr>`,
-    4
+    5
   );
 }
 
@@ -323,13 +322,13 @@ async function loadFrames() {
 
 async function initializeDashboard() {
   try {
-   await Promise.all([
-  loadStats(),
-  loadSummary(),
-  loadAlerts(),
-  loadEvents(),
-  loadFrames()
-]);
+    await Promise.all([
+      loadStats(),
+      loadSummary(),
+      loadAlerts(),
+      loadEvents(),
+      loadFrames()
+    ]);
   } catch (error) {
     document.querySelector("main").insertAdjacentHTML(
       "afterbegin",

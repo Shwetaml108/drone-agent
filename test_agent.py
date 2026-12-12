@@ -21,6 +21,7 @@ def frame(ts, zone, objs, battery=90, alt=30):
 
 PERSON = {"type": "person", "label": "person"}
 TRUCK = {"type": "truck", "label": "blue Ford F150"}
+SMOKE = {"type": "smoke", "label": "smoke"}
 
 
 def test_truck_logged_correctly():
@@ -102,14 +103,14 @@ def test_low_battery_and_altitude():
 def test_search_by_object():
     con = run(db=":memory:")
 
-    assert len(search(con, obj="truck")) == 2
+    assert len(search(con, obj="truck")) == 3
 
 
 def test_summary_mentions_alert_count():
     con = run(db=":memory:")
     try:
         result = summary(con)
-        assert "7 alerts" in result
+        assert "9 alerts" in result
     finally:
         con.close()
 
@@ -121,3 +122,62 @@ def test_qa_lists_objects():
         assert "blue ford f150" in result.lower()
     finally:
         con.close()
+
+
+def test_smoke_raises_critical_hazard():
+    _, alerts = process_frame(
+        frame("2026-12-10T14:10:00", "warehouse", [SMOKE]),
+        Tracker(),
+        cfg
+    )
+
+    assert any(
+        alert[0] == "critical" and alert[1] == "hazard"
+        for alert in alerts
+    )
+
+
+def test_hazard_alert_not_repeated_while_continuing():
+    tracker = Tracker()
+
+    process_frame(
+        frame("2026-12-10T14:10:00", "warehouse", [SMOKE]),
+        tracker,
+        cfg
+    )
+
+    _, alerts = process_frame(
+        frame("2026-12-10T14:15:00", "warehouse", [SMOKE]),
+        tracker,
+        cfg
+    )
+
+    assert not any(alert[1] == "hazard" for alert in alerts)
+
+
+def test_vehicle_at_night_warns():
+    van = {"type": "truck", "label": "black van"}
+
+    _, alerts = process_frame(
+        frame("2026-12-11T02:10:00", "garage", [van]),
+        Tracker(),
+        cfg
+    )
+
+    assert any(alert[1] == "night_vehicle" for alert in alerts)
+
+
+def test_every_alert_rule_has_a_recommendation():
+    rules = [
+        "loitering",
+        "restricted_zone",
+        "night_activity",
+        "night_vehicle",
+        "repeat_vehicle",
+        "hazard",
+        "low_battery",
+        "altitude"
+    ]
+
+    for rule in rules:
+        assert cfg["recommendations"][rule]

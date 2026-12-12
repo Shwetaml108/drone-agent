@@ -6,5 +6,16 @@
   "max_gap_minutes": 10,
   "min_battery": 20,
   "max_altitude": 50,
-  "restricted_zones": ["back_fence"]
+  "restricted_zones": ["back_fence"],
+  "hazards": ["smoke", "fire"],
+  "recommendations": {
+    "loitering": "Dispatch a guard to the gate and review the live feed.",
+    "restricted_zone": "Treat as possible intrusion: notify security and track the person.",
+    "night_activity": "Keep the drone on this zone and verify with on-site staff.",
+    "night_vehicle": "Check the vehicle against the authorised list.",
+    "repeat_vehicle": "Cross-check the visitor log for this vehicle.",
+    "hazard": "Alert the fire team and emergency contact immediately.",
+    "low_battery": "Return the drone to its dock to recharge.",
+    "altitude": "Lower the drone to stay inside the geofence."
+  }
 }

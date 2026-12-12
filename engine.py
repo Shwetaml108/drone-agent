@@ -87,6 +87,7 @@ def process_frame(frame, tracker, cfg):
     logs = []
     alerts = []
 
+    
     for o in objs:
         key = (o["label"], zone)
 
@@ -118,12 +119,29 @@ def process_frame(frame, tracker, cfg):
                     f"Person loitering at {zone}, {t}."
                 ))
 
-        elif tracker.visits[o["label"]] >= 2 and tracker.first_time("repeat", key):
-            alerts.append((
-                "info",
-                "repeat_vehicle",
-                f"{cap(o['label'])} entered {tracker.visits[o['label']]} times today, latest at {zone}, {t}."
-            ))
+        elif o["type"] in cfg.get("hazards", []):
+            if tracker.first_time("hazard", key):
+                alerts.append((
+                    "critical",
+                    "hazard",
+                    f"{cap(o['label'])} detected at {zone}, {t}."
+                ))
+
+        elif o["type"] in ("car", "truck", "van"):
+            if night and tracker.first_time("night_vehicle", key):
+                alerts.append((
+                    "warning",
+                    "night_vehicle",
+                    f"{cap(o['label'])} at {zone} at night, {t}."
+                ))
+
+            if tracker.visits[o["label"]] >= 2 and tracker.first_time("repeat", key):
+                alerts.append((
+                    "info",
+                    "repeat_vehicle",
+                    f"{cap(o['label'])} entered {tracker.visits[o['label']]} times today, latest at {zone}, {t}."
+                ))
+
 
     if tel["battery"] < cfg["min_battery"] and tracker.drone_once("battery"):
         alerts.append((

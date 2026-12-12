@@ -1,12 +1,19 @@
 
-from contextlib import asynccontextmanager
+import json
 import sqlite3
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
+
 from main import run
 from qa import summary, answer
 
+
 DB = "agent.db"
+
+with open("config.json") as f:
+    CFG = json.load(f)
 
 
 @asynccontextmanager
@@ -49,9 +56,14 @@ def stats():
 
 @app.get("/api/alerts")
 def alerts():
-    return q(
+    rows = q(
         "SELECT ts, severity, rule, message FROM alerts ORDER BY ts"
     )
+
+    for r in rows:
+        r["recommendation"] = CFG["recommendations"].get(r["rule"], "")
+
+    return rows
 
 
 @app.get("/api/events")
@@ -95,6 +107,7 @@ def frames(start: str | None = None, end: str | None = None):
         args.append(end)
 
     return q(sql + " ORDER BY ts", args)
+
 
 @app.get("/api/summary")
 def get_summary():

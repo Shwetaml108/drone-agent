@@ -46,9 +46,7 @@ def init_db(path="agent.db"):
 
 
 def save(con, frame, logs, alerts):
-    desc = ", ".join(
-        o["label"] for o in frame["objects"]
-    ) + f" at {frame['zone']}"
+    desc = (", ".join(o["label"] for o in frame["objects"]) or "no objects") + f" at {frame['zone']}"
 
     cur = con.execute(
         """INSERT INTO frames
